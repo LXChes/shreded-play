@@ -1,0 +1,13 @@
+ShredED
+Copyright © 2026 Luke Chesney (LXChes). All rights reserved.
+
+No permission is given to copy, change, share, publish, sell or reuse this code, its pictures or its text, in whole or in part,
+without written permission from Luke Chesney. Playing the game at an address where Luke Chesney has put it is allowed.
+
+These parts were made by other people and stay under their own licences:
+- three.js (vendor): MIT licence, see vendor/three-LICENSE.txt
+- "Wave Rider" and "Sunsetter" by Shane Ivers, silvermansound.com: CC BY 4.0
+- Figtree and Shrikhand lettering: SIL Open Font License 1.1
+- The surfer's body, skin, eyes and hair: MakeHuman assets, CC0 1.0
+- Land and sea in the picture of Earth: NASA Blue Marble, public domain
+Details are in assets/CREDITS.txt.

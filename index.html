@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- © 2026 Luke Chesney (LXChes). All rights reserved. Not to be copied, changed or shared without written permission. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShredED</title>
+<meta name="description" content="A surfing game and trainer that runs in your browser. Catch waves, ride barrels and launch airs, on a phone or computer.">
+<meta name="author" content="Luke Chesney (LXChes)">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c4a55">
+<meta property="og:title" content="ShredED"><meta property="og:description" content="Come surfing. It opens straight in your browser."><meta property="og:type" content="website"><meta property="og:image" content="https://lxches.github.io/shreded-play/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ShredED"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="assets/surfer.js">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css?b8ee83a6">
+</head>
+<body>
+<div id="game" data-screen="load">
+<canvas aria-label="The sea, seen from your surfboard"></canvas>
+<div id="deep"></div>
+<div id="veil"></div>
+<div id="pin" hidden></div>
+<div id="hud">
+<div class="top">
+<button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button id="bView" aria-label="Switch between first and third person"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+<p id="coach" role="status" aria-live="polite"></p>
+<div id="map" hidden role="img" aria-label="Mini map: the beach is at the bottom, waves come down from the top, and the arrow is you"><canvas></canvas></div>
+<div id="pops" aria-hidden="true"></div>
+<p id="step"></p>
+<div id="ride" hidden><div class="nums"><span><b id="rScore">0</b> points</span><span><b id="rTime">0.0</b> <span id="rLeft">s</span></span></div><p id="chase"></p><p id="vsGhost"></p><p id="combo" hidden><span id="comboWord">Combo</span> <b id="cPot"></b> <i id="cMult"></i></p><div class="bal"><i id="rBal"></i></div><small>Balance<span id="bailKey">. <kbd>B</kbd> bails and keeps your combo</span></small></div>
+</div>
+<div id="fan" hidden aria-hidden="true"></div>
+<div id="fell"><button id="bGo" class="main">Go again</button><button id="bSee" class="plain">Replay</button></div>
+<div id="touch">
+<div id="stickZone"><div id="stick"><i></i></div></div>
+<button data-hold="look">Look<br>back</button>
+<button data-hold="paddle">Paddle</button>
+<div class="tap" role="button" tabindex="0" data-tap="stand"><span id="standWord">Stand up</span><input type="checkbox" switch tabindex="-1" aria-hidden="true"></div>
+<div class="tap" role="button" tabindex="0" data-tap="trick"><span id="trickWord">Trick</span><input type="checkbox" switch tabindex="-1" aria-hidden="true"></div>
+<div class="tap" role="button" tabindex="0" data-tap="duck">Duck<br>dive<input type="checkbox" switch tabindex="-1" aria-hidden="true"></div>
+<div class="tap" role="button" tabindex="0" data-tap="bail">Bail<input type="checkbox" switch tabindex="-1" aria-hidden="true"></div>
+</div>
+<section id="menu" aria-label="Home">
+<button class="corner tl" data-open="settings"><b>Settings</b><span>View, sound, controls</span></button>
+<button class="corner tr" data-open="score"><b>High score</b><span id="cBest"></span></button>
+<button class="corner bl" data-open="gameplay"><b>Gameplay</b><span id="cPlay"></span></button>
+<button class="corner br" data-open="mode"><b>Mode</b><span id="cMode"></span></button>
+<h1>ShredED</h1>
+<div class="go"><button id="bGoal" data-open="goals"><span><b class="st" id="gStars"></b> <span id="gText"></span></span><i class="bar"><i id="gBar"></i></i></button><div class="place" role="group" aria-label="Where to surf"><button id="bPrev" aria-label="Previous place"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cPlace" role="status"></b><button id="bNext" aria-label="Next place"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="bStart" class="main">Get in the water</button><button class="gear" data-open="style">Design your board and wetsuit</button></div>
+<p class="own">© 2026 Luke Chesney (LXChes). All rights reserved.</p>
+</section>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<section id="result" hidden aria-label="Your result">
+<p id="fSpec"></p><h2 id="fHead"></h2><p id="fStars" class="st"></p>
+<ol id="fRows"></ol><p id="fNote"></p>
+<div class="row"><button id="fNext" class="main">Next contest</button><button id="fGo" class="main">Go again</button><button id="fSee" class="plain">Replay</button><button id="fHome" class="plain">Home</button></div>
+</section>
+<section id="watch" hidden aria-label="Replay">
+<p id="wName"></p><p id="wNote" role="status"></p>
+<div><button id="wSave" class="main">Make a video</button><button id="wKeep" class="plain">Keep</button><button id="wDone" class="plain">Done</button></div>
+</section>
+<section id="goals" class="panel" hidden aria-label="Goals">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Goals</h2></div>
+<p class="tally"><b class="st" id="tStars"></b> <span id="tNext"></span></p><i class="bar"><i id="tBar"></i></i>
+<h3>Go for these</h3><ul id="aims" class="aims"></ul>
+<h3>Signature tricks</h3><p class="note" id="sigNote"></p><ul id="sigs" class="aims"></ul>
+<h3>What stars unlock</h3><ul id="ladder" class="aims"></ul>
+<p class="note" id="gDone"></p>
+<div class="row"><button class="main" data-close>Done</button></div>
+</section>
+<section id="pause" class="panel small" hidden aria-label="Paused">
+<h2>Paused</h2>
+<div class="row"><button class="main" data-close>Back to the water</button><button class="plain" data-open="settings">Settings</button><button class="plain" data-open="gameplay">Gameplay</button><button class="plain" id="bHome">Go to the home menu</button></div>
+</section>
+<section id="settings" class="panel" hidden aria-label="Settings">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div>
+<fieldset><legend>View</legend><div class="seg" data-set="view"><button value="first">First person</button><button value="third">Third person</button></div><p>On Gnarly waves, the eye button adds a helicopter camera.</p></fieldset>
+<fieldset id="fsControls"><legend>Phone controls</legend><div class="seg" data-set="scheme"><button value="touch">Touch</button><button value="tilt">Tilt</button><button value="pad">Controller</button></div><p id="schemeNote"></p><button id="bArrange" class="plain wide">Rearrange buttons</button></fieldset>
+<label for="mus">Music</label><input id="mus" type="range" min="0" max="1" step="0.05">
+<label for="vol">Sound effects</label><input id="vol" type="range" min="0" max="1" step="0.05">
+<fieldset><legend>Vibration</legend><div class="seg" data-set="buzz"><button value="on">On</button><button value="off">Off</button></div><p id="buzzNote"></p></fieldset>
+<div class="row"><button class="main" data-close>Done</button><button id="bShare" class="plain" hidden>Send the game to a friend</button></div>
+<p class="credit" id="shareNote" role="status" hidden></p>
+<p class="credit">Music: “Wave Rider” and “Sunsetter” (shortened) by Shane Ivers, <a href="https://www.silvermansound.com" target="_blank" rel="noopener">silvermansound.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+<p class="own">© 2026 Luke Chesney (LXChes). All rights reserved.</p>
+</section>
+<section id="arrange" class="panel" hidden aria-label="Rearrange buttons">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Rearrange buttons</b></div><div class="seg" id="arrTabs"><button value="ride">While riding</button><button value="paddle">While paddling</button></div>
+<p id="arrNote" role="status"></p>
+<div class="row"><button class="main" data-close>Done</button><button id="arrReset" class="plain">Put them back</button></div>
+</section>
+<section id="gameplay" class="panel" hidden aria-label="Gameplay">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Gameplay</h2></div>
+<fieldset><legend>Help in the water</legend><div class="seg" data-set="help"><button value="full">Lots</button><button value="some">Some</button><button value="none">None</button></div><p id="helpNote"></p></fieldset>
+<fieldset><legend>Controls guide</legend><button id="bDemo" class="plain wide">Show me the controls</button><p>It plays once, the first time you surf, then only when you tap this.</p></fieldset>
+<fieldset><legend>Free surf waves</legend><div class="seg" data-set="size"><button value="small">Small</button><button value="mixed">Mixed</button><button value="big">Big</button><button value="gnarly">Gnarly</button></div><p id="sizeNote"></p></fieldset>
+<fieldset><legend>Tricks</legend><div class="seg" data-set="tricks"><button value="auto">Automatic</button><button value="pick">Pick my own</button></div><p id="tricksNote"></p></fieldset>
+<fieldset><legend>Other surfers in the water</legend><div class="seg" data-set="crowd"><button value="off">Off</button><button value="on">Friendly</button><button value="rivals">Rivals</button></div><p id="crowdNote"></p></fieldset>
+<fieldset><legend>Surfer at the Edge of space</legend><div class="seg" data-set="rider"><button value="on">Vesper</button><button value="off">My surfer</button></div><p>Vesper is made of liquid metal and rides a crystal board. Everywhere else, you’re always yourself.</p></fieldset>
+<fieldset><legend>Race your ghost</legend><div class="seg" data-set="ghost"><button value="on">On</button><button value="off">Off</button></div><p>In contests and on the wave of the day, a see-through surfer rides your best run beside you.</p></fieldset>
+<fieldset><legend>Mini map while surfing</legend><div class="seg" data-set="map"><button value="on">On</button><button value="off">Off</button></div></fieldset>
+<div class="row"><button class="main" data-close>Done</button><button id="bWipe" class="plain">Show me a wipeout</button></div>
+</section>
+<section id="mode" class="panel" hidden aria-label="Mode">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Mode</h2></div>
+<div class="cards" data-pick="mode">
+<button value="career"><b>Career</b><span>Eight contests, from your home bay up to the Gnarly giants. Beat the others to go through.</span><em id="mCareer"></em></button>
+<button value="daily"><b>Wave of the day</b><span>One wave, the same for everyone, new every day. Three tries at your best score.</span><em id="mDaily"></em></button>
+<button value="free"><b>Free surf</b><span>No lessons. Paddle past the waves you don’t want and pick the one you do.</span></button>
+<button value="duel"><b>Two players</b><span>Take turns on one device. You both get exactly the same waves, and the most points wins.</span></button>
+<button value="tricks"><b>Trick school</b><span>You start already riding. Learn to hit the lip, launch airs and ride barrels, one at a time.</span><em id="mTricks"></em></button>
+<button value="trainer"><b>Trainer</b><span>Three steps. Time slows down while you’re told what to do and which way to go.</span><em id="mLevel"></em></button>
+</div>
+<div id="duelBox" hidden>
+<fieldset><legend>Play for</legend><div class="seg" data-set="duelBy"><button value="waves">Waves</button><button value="time">Time</button></div></fieldset>
+<fieldset id="dN"><legend>Waves each</legend><div class="seg" data-set="duelN"><button value="1">1</button><button value="2">2</button><button value="3">3</button><button value="5">5</button></div></fieldset>
+<fieldset id="dT"><legend>Minutes each</legend><div class="seg" data-set="duelT"><button value="1">1</button><button value="2">2</button><button value="3">3</button><button value="5">5</button></div></fieldset>
+<p class="note" id="duelNote"></p>
+<label for="duelA">First player’s name</label><input id="duelA" class="txt" type="text" maxlength="14" autocomplete="off" placeholder="Player 1">
+<label for="duelB">Second player’s name</label><input id="duelB" class="txt" type="text" maxlength="14" autocomplete="off" placeholder="Player 2">
+</div>
+<div class="row"><button class="main" data-close>Done</button><button id="bRestart" class="plain">Start the trainer again from step 1</button><button id="bAgain" class="plain">Learn the tricks again</button></div>
+</section>
+<section id="score" class="panel" hidden aria-label="High scores">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>High score</h2></div>
+<dl id="scores"></dl>
+<h3>Replays</h3><ul id="clips" class="aims"></ul>
+<h3>Friends on today’s wave</h3><ul id="mates" class="aims"></ul>
+<label for="myName">Your name</label><input id="myName" class="txt" type="text" maxlength="14" autocomplete="off">
+<button id="bCode" class="plain wide">Send my score to a friend</button><p id="codeNote" class="said" role="status"></p>
+<label for="theirs">Paste a friend’s message here</label><input id="theirs" class="txt" type="text" autocomplete="off">
+<button id="bAdd" class="plain wide">Add their score</button><p id="addNote" class="said" role="status"></p>
+<p class="note">You score for speed and for staying close to the breaking part. Turns, tricks and barrels go into your combo, and each new one raises what the whole combo is worth. Bail or ride it out and you keep the combo. Fall and you lose it. In contests and on the wave of the day, less help means more points: 10% extra with some help, 25% with none.</p>
+<p class="note" id="where"></p>
+<h3>Move to another device or address</h3>
+<button id="bPack" class="plain wide">Copy my progress</button>
+<label for="packed">Paste your progress here</label><input id="packed" class="txt" type="text" autocomplete="off">
+<button id="bUnpack" class="plain wide">Add it to this game</button><p id="packNote" class="said" role="status"></p>
+<div class="row"><button class="main" data-close>Done</button></div>
+</section>
+<section id="style" class="panel" hidden aria-label="Board and wetsuit">
+<div class="ph"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Your look</h2></div>
+<div class="seg" id="tabs"><button value="board">Board</button><button value="suit">Wetsuit</button><button value="you">Surfer</button></div>
+<p id="need" class="said" role="status" hidden></p>
+<div id="picks"></div>
+<div class="row"><button class="main" data-close>Done</button></div>
+</section>
+<p id="loading">Filling the ocean</p>
+</div>
+<script type="module" src="js/game.js?33c51a40"></script>
+</body>
+</html>

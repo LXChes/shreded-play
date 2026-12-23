@@ -1,0 +1,25 @@
+surfer.js is built from the MakeHuman base mesh, rig weights and shape targets
+(www.makehumancommunity.org), copyright (C) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier and others,
+released under CC0 1.0 Universal (public domain dedication). See tools/build_surfer.py.
+
+Skin, eye, eyebrow, eyelash and hair pictures and hair meshes are MakeHuman assets, also CC0 1.0,
+taken from the npm package ara3d-data 1.4.0 and resized. See tools/build_surfer.py.
+
+sky*.jpg, ridge-*.webp, cliff.webp, cliff.json, palms.webp, pines.webp, foam.webp, spray.webp and trees.webp were
+generated for this game by tools/bake_sky.py, tools/bake_land.py and tools/bake_textures.py. They contain no outside material.
+bergs.webp, shelf.webp, shelf.json, floes.webp, aurora.webp and towers.webp too, by tools/bake_ice.py and tools/bake_wild.py.
+earth.webp: the land and sea are NASA's Blue Marble (public domain); the clouds, light and air were made here by tools/bake_space.py.
+NASA has not endorsed this game.
+
+
+Music: Wave Rider by Shane Ivers - https://www.silvermansound.com
+Music: Sunsetter by Shane Ivers - https://www.silvermansound.com
+Both licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), which allows use in games that are sold as long as
+the credit stays in the game (it is at the bottom of Settings). Changes made: volume lowered, Sunsetter shortened to 88 seconds.
+
+crowd-chat.mp3 and crowd-cheer.mp3 were made for this game with the Kokoro-82M speech model (Apache License 2.0,
+https://huggingface.co/hexgrad/Kokoro-82M) by tools/build_crowd.py. The words are our own; no real person speaks.
+
+All other sounds are played by code (js/audio.js) and were written for this game.
+The fish and other sea life are drawn by code (js/fish.js). The sea bed (js/seabed.js), jet ski
+(js/jetski.js) and seven of the hairstyles (js/hair.js) are too. None contain outside material.
